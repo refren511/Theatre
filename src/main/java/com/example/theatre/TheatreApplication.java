@@ -64,6 +64,7 @@ public class TheatreApplication extends Application {
         tabs.getTabs().add(tab("Билеты",ticketsPane()));
         tabs.getTabs().add(tab("Отзывы",reviewsPane()));
         tabs.getTabs().add(tab("Аналитика",analyticsPane()));
+        if(admin())tabs.getTabs().add(tab("Пользователи",usersPane()));
         Label userLabel=new Label("Пользователь: "+currentUser.getUsername()+" · "+currentUser.getRole().title());
         Button logout=new Button("Выйти");
         logout.setOnAction(e->{if(showLogin())showMainWindow();else stage.close();});
@@ -237,6 +238,17 @@ public class TheatreApplication extends Application {
             catch(NumberFormatException ex){error("Ошибка","Оценка должна быть числом от 1 до 5.");}
         });
         return page(new Label("Отзывы зрителей"),t,add);
+    }
+
+    private VBox usersPane(){
+        TableView<UserAccount> t=new TableView<>();
+        TableColumn<UserAccount,String> name=new TableColumn<>("Логин");name.setCellValueFactory(new PropertyValueFactory<>("username"));name.setPrefWidth(220);
+        TableColumn<UserAccount,String> role=new TableColumn<>("Роль");role.setCellValueFactory(c->new javafx.beans.property.SimpleStringProperty(c.getValue().getRole().title()));role.setPrefWidth(180);
+        TableColumn<UserAccount,String> status=new TableColumn<>("Статус");status.setCellValueFactory(c->new javafx.beans.property.SimpleStringProperty(c.getValue().isBlocked()?"Заблокирован":"Активен"));status.setPrefWidth(160);
+        t.getColumns().addAll(name,role,status);t.setItems(FXCollections.observableArrayList(service.users()));
+        Button toggle=new Button("Заблокировать / разблокировать");
+        toggle.setOnAction(e->{UserAccount u=t.getSelectionModel().getSelectedItem();if(u==null)return;if(u.getUsername().equals(currentUser.getUsername())){error("Операция запрещена","Нельзя заблокировать собственную учётную запись.");return;}u.setBlocked(!u.isBlocked());service.save();t.refresh();});
+        return page(new Label("Управление учётными записями"),t,toggle);
     }
 
     private VBox analyticsPane(){
