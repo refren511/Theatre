@@ -51,7 +51,7 @@ public class TheatreApplication extends Application {
                 else error("Регистрация","Логин занят или пароль короче 6 символов.");
                 continue;
             }
-            UserAccount found=service.login(username.get().trim(),password.get());
+            UserAccount found=service.login(username.getText().trim(),password.getText());
             if(found!=null){currentUser=found;return true;}
             error("Вход не выполнен","Неверный логин или пароль. Возможно, учётная запись заблокирована.");
         }
