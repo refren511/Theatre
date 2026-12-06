@@ -49,18 +49,18 @@ public class TheatreService {
     public List<TheatreEvent> events(){return data.events;}
     public List<Actor> actors(){return data.actors;}
     public List<Ticket> tickets(){return data.tickets;}
-    public List<Review> reviews(){return data.reviews;}
+    public List<Review> reviews(){return data.reviews;}\n    public List<RoleAssignment> assignments(){if(data.assignments==null)data.assignments=new ArrayList<>();return data.assignments;}
     public void addEvent(TheatreEvent e){data.events.add(e);save();}
     public void updateEvent(TheatreEvent e,String title,String type,LocalDateTime date,String hall,String director,String premiere,String desc,int capacity,double price){
         e.update(title,type,date,hall,director,premiere,desc,capacity,price);save();
     }
     public boolean deleteEvent(TheatreEvent e){
         if(data.tickets.stream().anyMatch(t -> t.getEventId()==e.getId() && !t.isReturned())) return false;
-        data.events.remove(e);data.reviews.removeIf(r -> r.getEventId()==e.getId());save();return true;
+        data.events.remove(e);data.reviews.removeIf(r -> r.getEventId()==e.getId());assignments().removeIf(a -> a.getEventId()==e.getId());save();return true;
     }
     public void addActor(Actor a){data.actors.add(a);save();}
     public void updateActor(Actor a,String name,String exp,String roles){a.update(name,exp,roles);save();}
-    public boolean deleteActor(Actor a){data.actors.remove(a);save();return true;}
+    public boolean deleteActor(Actor a){if(assignments().stream().anyMatch(x->x.getActorId()==a.getId()))return false;data.actors.remove(a);save();return true;}\n    public Actor findActor(long id){return data.actors.stream().filter(a->a.getId()==id).findFirst().orElse(null);}\n    public boolean assignRole(TheatreEvent event,Actor actor,String role){\n        if(role==null||role.isBlank()||assignments().stream().anyMatch(a->a.getEventId()==event.getId()&&(a.getRoleName().equalsIgnoreCase(role.trim())||a.getActorId()==actor.getId())))return false;\n        assignments().add(new RoleAssignment(event.getId(),actor.getId(),role.trim()));save();return true;\n    }
     public long newId(){return nextId();}
     public List<String> freeSeats(TheatreEvent event){
         Set<String> occupied=new HashSet<>();
@@ -102,6 +102,6 @@ public class TheatreService {
         List<TheatreEvent> events=new ArrayList<>();
         List<Actor> actors=new ArrayList<>();
         List<Ticket> tickets=new ArrayList<>();
-        List<Review> reviews=new ArrayList<>();
+        List<Review> reviews=new ArrayList<>();\n        List<RoleAssignment> assignments=new ArrayList<>();
     }
 }
