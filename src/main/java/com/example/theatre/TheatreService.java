@@ -70,7 +70,8 @@ public class TheatreService {
         for(int i=1;i<=event.getCapacity();i++){String seat=seatLabel(i,event.getCapacity());if(!occupied.contains(seat))result.add(seat);}
         return result;
     }
-    private String seatLabel(int number,int capacity){int row=(number-1)/10+1;int place=(number-1)%10+1;String category=number<=Math.max(1,capacity/10)?"VIP":number>capacity-Math.max(1,capacity/5)?"Эконом":"Стандарт";return "Ряд "+row+", место "+place+" — "+category;}\n    public double priceForSeat(TheatreEvent event,String seat){if(seat.endsWith("VIP"))return event.getBasePrice()*1.5;if(seat.endsWith("Эконом"))return event.getBasePrice()*0.8;return event.getBasePrice();}\n    public Ticket buy(TheatreEvent event,String username,String seat,double price){
+    private String seatLabel(int number,int capacity){int row=(number-1)/10+1;int place=(number-1)%10+1;String category=number<=Math.max(1,capacity/10)?"VIP":number>capacity-Math.max(1,capacity/5)?"Эконом":"Стандарт";return "Ряд "+row+", место "+place+" — "+category;}
+    public double priceForSeat(TheatreEvent event,String seat){if(seat.endsWith("VIP"))return event.getBasePrice()*1.5;if(seat.endsWith("Эконом"))return event.getBasePrice()*0.8;return event.getBasePrice();}\n    public Ticket buy(TheatreEvent event,String username,String seat,double price){
         if(!freeSeats(event).contains(seat)) return null;
         Ticket ticket=new Ticket(nextId(),event.getId(),username,seat,price);data.tickets.add(ticket);save();return ticket;
     }
