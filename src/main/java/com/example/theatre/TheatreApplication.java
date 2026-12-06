@@ -108,7 +108,8 @@ public class TheatreApplication extends Application {
         Button buy=new Button("Купить билет");buy.setOnAction(e->{TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null)purchase(x);});
         Button add=new Button("Добавить");add.setOnAction(e->{if(!admin())return;TheatreEvent x=eventDialog(null);if(x!=null){service.addEvent(x);refresh.run();}});
         Button edit=new Button("Изменить");edit.setOnAction(e->{if(!admin())return;TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null&&eventDialog(x)!=null)refresh.run();});
-        Button assign=new Button("Распределить роли");assign.setOnAction(e->{if(!admin())return;TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null)assignRole(x);});\n        Button delete=new Button("Удалить");delete.setOnAction(e->{if(!admin())return;TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null&&confirm("Удалить мероприятие «"+x.getTitle()+"»?")){if(!service.deleteEvent(x))error("Удаление запрещено","На мероприятие уже проданы билеты. Его нельзя удалить.");refresh.run();}});
+        Button assign=new Button("Распределить роли");assign.setOnAction(e->{if(!admin())return;TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null)assignRole(x);});
+        Button delete=new Button("Удалить");delete.setOnAction(e->{if(!admin())return;TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null&&confirm("Удалить мероприятие «"+x.getTitle()+"»?")){if(!service.deleteEvent(x))error("Удаление запрещено","На мероприятие уже проданы билеты. Его нельзя удалить.");refresh.run();}});
         HBox actions=new HBox(8,details,buy);if(admin())actions.getChildren().addAll(add,edit,assign,delete);
         return page(new Label("Репертуар и расписание"),search,table,actions);
     }
@@ -145,7 +146,10 @@ public class TheatreApplication extends Application {
     private void showEventDetails(TheatreEvent e){
         StringBuilder s=new StringBuilder("Тип: "+e.getType()+"\nДата: "+e.getDateTime().format(dateFormat)+"\nЗал: "+e.getHall()+"\n");
         if(e.getType().equals("Спектакль"))s.append("Режиссёр: ").append(e.getDirector()).append("\nПремьера: ").append(e.getPremiereDate()).append("\n");
-        s.append("Описание: ").append(e.getDescription()).append("\n\nОтзывы:\n");
+        s.append("Описание: ").append(e.getDescription()).append("\n");
+        List<RoleAssignment> cast=service.assignments().stream().filter(a->a.getEventId()==e.getId()).toList();
+        if(!cast.isEmpty()){s.append("\nРаспределение ролей:\n");for(RoleAssignment a:cast){Actor actor=service.findActor(a.getActorId());s.append(a.getRoleName()).append(" — ").append(actor==null?"Актёр удалён":actor.getFullName()).append("\n");}}
+        s.append("\nОтзывы:\n");
         List<Review> rs=service.reviews().stream().filter(r->r.getEventId()==e.getId()).toList();
         if(rs.isEmpty())s.append("Отзывов пока нет.");else for(Review r:rs)s.append("★".repeat(r.getRating())).append(" — ").append(r.getUsername()).append(": ").append(r.getText()).append("\n");
         double avg=service.averageRating(e.getId());if(avg>0)s.append("\nСредняя оценка: ").append(String.format("%.2f",avg));
