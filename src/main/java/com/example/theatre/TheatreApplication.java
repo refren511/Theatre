@@ -206,7 +206,9 @@ public class TheatreApplication extends Application {
     private void purchase(TheatreEvent event){
         List<String> free=service.freeSeats(event);if(free.isEmpty()){info("Нет мест","На мероприятие не осталось свободных мест.");return;}
         ComboBox<String> seats=new ComboBox<>(FXCollections.observableArrayList(free));seats.getSelectionModel().selectFirst();
-        Label price=new Label();\n        Runnable updatePrice=()->price.setText(seats.getValue()==null?"Выберите место":String.format("Стоимость: %.2f ₽",service.priceForSeat(event,seats.getValue())));\n        seats.valueProperty().addListener((o,a,b)->updatePrice.run());updatePrice.run();
+        Label price=new Label();
+        Runnable updatePrice=()->price.setText(seats.getValue()==null?"Выберите место":String.format("Стоимость: %.2f ₽",service.priceForSeat(event,seats.getValue())));
+        seats.valueProperty().addListener((o,a,b)->updatePrice.run());updatePrice.run();
         VBox box=new VBox(10,new Label("Мероприятие: "+event.getTitle()),new Label("Выберите свободное место:"),seats,price);box.setPadding(new Insets(12));
         Alert a=new Alert(Alert.AlertType.CONFIRMATION);a.setTitle("Покупка билета");a.setHeaderText("Оформление билета");a.getDialogPane().setContent(box);
         if(a.showAndWait().orElse(ButtonType.CANCEL)==ButtonType.OK){
