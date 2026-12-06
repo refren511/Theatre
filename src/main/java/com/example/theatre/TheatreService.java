@@ -46,7 +46,8 @@ public class TheatreService {
            data.users.stream().anyMatch(u -> u.getUsername().equalsIgnoreCase(username.trim()))) return false;
         data.users.add(new UserAccount(username.trim(),password,Role.VIEWER)); save(); return true;
     }
-    public List<UserAccount> users(){return data.users;}\n    public List<TheatreEvent> events(){return data.events;}
+    public List<UserAccount> users(){return data.users;}
+    public List<TheatreEvent> events(){return data.events;}
     public List<Actor> actors(){return data.actors;}
     public List<Ticket> tickets(){return data.tickets;}
     public List<Review> reviews(){return data.reviews;}\n    public List<RoleAssignment> assignments(){if(data.assignments==null)data.assignments=new ArrayList<>();return data.assignments;}
