@@ -108,8 +108,8 @@ public class TheatreApplication extends Application {
         Button buy=new Button("Купить билет");buy.setOnAction(e->{TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null)purchase(x);});
         Button add=new Button("Добавить");add.setOnAction(e->{if(!admin())return;TheatreEvent x=eventDialog(null);if(x!=null){service.addEvent(x);refresh.run();}});
         Button edit=new Button("Изменить");edit.setOnAction(e->{if(!admin())return;TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null&&eventDialog(x)!=null)refresh.run();});
-        Button delete=new Button("Удалить");delete.setOnAction(e->{if(!admin())return;TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null&&confirm("Удалить мероприятие «"+x.getTitle()+"»?")){if(!service.deleteEvent(x))error("Удаление запрещено","На мероприятие уже проданы билеты. Его нельзя удалить.");refresh.run();}});
-        HBox actions=new HBox(8,details,buy);if(admin())actions.getChildren().addAll(add,edit,delete);
+        Button assign=new Button("Распределить роли");assign.setOnAction(e->{if(!admin())return;TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null)assignRole(x);});\n        Button delete=new Button("Удалить");delete.setOnAction(e->{if(!admin())return;TheatreEvent x=table.getSelectionModel().getSelectedItem();if(x!=null&&confirm("Удалить мероприятие «"+x.getTitle()+"»?")){if(!service.deleteEvent(x))error("Удаление запрещено","На мероприятие уже проданы билеты. Его нельзя удалить.");refresh.run();}});
+        HBox actions=new HBox(8,details,buy);if(admin())actions.getChildren().addAll(add,edit,assign,delete);
         return page(new Label("Репертуар и расписание"),search,table,actions);
     }
 
@@ -152,6 +152,18 @@ public class TheatreApplication extends Application {
         info(e.getTitle(),s.toString());
     }
 
+    private void assignRole(TheatreEvent event){
+        if(!event.getType().equals("Спектакль")){info("Распределение ролей","Роли назначаются только для спектаклей.");return;}
+        if(service.actors().isEmpty()){info("Нет актёров","Сначала добавьте актёров в справочник.");return;}
+        Dialog<ButtonType>d=new Dialog<>();d.setTitle("Распределение ролей");ButtonType ok=new ButtonType("Назначить",ButtonBar.ButtonData.OK_DONE);d.getDialogPane().getButtonTypes().addAll(ok,ButtonType.CANCEL);
+        TextField role=new TextField();role.setPromptText("Например, Хлестаков");
+        ComboBox<Actor> actor=new ComboBox<>(FXCollections.observableArrayList(service.actors()));actor.setPromptText("Выберите актёра");
+        actor.setCellFactory(v->new ListCell<>(){@Override protected void updateItem(Actor a,boolean empty){super.updateItem(a,empty);setText(empty||a==null?null:a.getFullName());}});
+        actor.setButtonCell(new ListCell<>(){@Override protected void updateItem(Actor a,boolean empty){super.updateItem(a,empty);setText(empty||a==null?null:a.getFullName());}});
+        GridPane g=new GridPane();g.setPadding(new Insets(12));g.setHgap(8);g.setVgap(8);g.addRow(0,new Label("Спектакль"),new Label(event.getTitle()));g.addRow(1,new Label("Роль"),role);g.addRow(2,new Label("Актёр"),actor);d.getDialogPane().setContent(g);
+        if(d.showAndWait().orElse(ButtonType.CANCEL)==ok){if(actor.getValue()==null||!service.assignRole(event,actor.getValue(),role.getText()))error("Не удалось назначить","Укажите роль и актёра. Проверьте, что эта роль и актёр ещё не назначены в данном спектакле.");else info("Готово","Актёр назначен на роль.");}
+    }
+
     private VBox actorsPane(){
         TableView<Actor> t=new TableView<>();
         t.getColumns().add(actorCol("ФИО","fullName",220));t.getColumns().add(actorCol("Стаж","experience",130));t.getColumns().add(actorCol("Основные роли","mainRoles",400));
@@ -159,7 +171,7 @@ public class TheatreApplication extends Application {
         Button add=new Button("Добавить актёра"),edit=new Button("Изменить"),del=new Button("Удалить");
         add.setOnAction(e->{if(!admin())return;Actor a=actorDialog(null);if(a!=null){service.addActor(a);t.setItems(FXCollections.observableArrayList(service.actors()));}});
         edit.setOnAction(e->{if(!admin())return;Actor a=t.getSelectionModel().getSelectedItem();if(a!=null){actorDialog(a);t.refresh();}});
-        del.setOnAction(e->{if(!admin())return;Actor a=t.getSelectionModel().getSelectedItem();if(a!=null&&confirm("Удалить актёра?")){service.deleteActor(a);t.setItems(FXCollections.observableArrayList(service.actors()));}});
+        del.setOnAction(e->{if(!admin())return;Actor a=t.getSelectionModel().getSelectedItem();if(a!=null&&confirm("Удалить актёра?")){if(!service.deleteActor(a))error("Удаление запрещено","Актёр назначен на роль. Сначала измените распределение ролей.");t.setItems(FXCollections.observableArrayList(service.actors()));}});
         HBox buttons=new HBox(8);if(admin())buttons.getChildren().addAll(add,edit,del);
         return page(new Label("Актёрский состав"),t,buttons);
     }
