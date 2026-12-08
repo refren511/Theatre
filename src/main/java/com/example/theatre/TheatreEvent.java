@@ -1,14 +1,11 @@
 package com.example.theatre;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class TheatreEvent implements Serializable {
-    private static final long serialVersionUID = 1L;
+public class TheatreEvent {
     private final long id;
-    private String title, type, hall, director, description;
+    private String title, type, hall, director, description, premiereDate;
     private LocalDateTime dateTime;
-    private String premiereDate;
     private int capacity;
     private double basePrice;
 
@@ -28,5 +25,5 @@ public class TheatreEvent implements Serializable {
         this.title=title;this.type=type;this.dateTime=dateTime;this.hall=hall;this.director=director;
         this.premiereDate=premiereDate;this.description=description;this.capacity=capacity;this.basePrice=basePrice;
     }
-    @Override public String toString(){return title+" — "+dateTime;}
+    @Override public String toString(){return title+" ("+dateTime.toLocalDate()+")";}
 }
