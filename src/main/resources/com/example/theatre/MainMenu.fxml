@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.theatre.MainMenuController">
+    <top>
+        <MenuBar>
+            <menus>
+                <Menu text="Файл">
+                    <items>
+                        <MenuItem text="Выход" onAction="#handleClose"/>
+                    </items>
+                </Menu>
+                <Menu text="Помощь">
+                    <items>
+                        <MenuItem text="О программе" onAction="#handleAbout"/>
+                    </items>
+                </Menu>
+            </menus>
+        </MenuBar>
+    </top>
+    <center>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE"/>
+    </center>
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <padding><Insets top="8" right="12" bottom="8" left="12"/></padding>
+            <Label fx:id="userLabel" text="Пользователь"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Учебный проект «Театр»"/>
+        </HBox>
+    </bottom>
+</BorderPane>
