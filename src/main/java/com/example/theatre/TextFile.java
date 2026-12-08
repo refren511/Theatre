@@ -12,7 +12,7 @@ public class TextFile {
         Path path = Path.of(fileName);
         if (!Files.exists(path)) return new ArrayList<>();
         try {
-            return Files.readAllLines(path, StandardCharsets.UTF_8);
+            return Files.readAllLines(path, StandardCharsets.UTF_8).stream()\n                    .filter(line -> !line.isBlank() && !line.startsWith("#"))\n                    .toList();
         } catch (IOException e) {
             System.out.println("Ошибка чтения " + fileName + ": " + e.getMessage());
             return new ArrayList<>();
