@@ -1,0 +1,1 @@
+# eventId;username;rating;text

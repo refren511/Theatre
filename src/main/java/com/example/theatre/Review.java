@@ -1,9 +1,6 @@
 package com.example.theatre;
 
-import java.io.Serializable;
-
-public class Review implements Serializable {
-    private static final long serialVersionUID = 1L;
+public class Review {
     private final long eventId;
     private final String username,text;
     private final int rating;
