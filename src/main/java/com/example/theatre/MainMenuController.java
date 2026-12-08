@@ -126,8 +126,7 @@ public class MainMenuController {
         if (admin()) {
             Button add = new Button("Добавить");
             add.setOnAction(e -> {
-                TheatreEvent event = eventDialog(null);
-                if (event != null) EventManager.addEvent(event);
+                eventDialog(null);
             });
             Button edit = new Button("Изменить");
             edit.setOnAction(e -> {
