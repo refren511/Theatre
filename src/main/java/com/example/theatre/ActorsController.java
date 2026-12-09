@@ -1,15 +1,269 @@
 package com.example.theatre;
-import javafx.collections.FXCollections;import javafx.fxml.FXML;import javafx.scene.control.*;import javafx.scene.control.cell.PropertyValueFactory;import javafx.scene.layout.GridPane;import java.util.*;
+
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.GridPane;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class ActorsController {
-    @FXML private TableView<Actor> actorsTable;@FXML private TableColumn<Actor,Integer> idCol,experienceCol;@FXML private TableColumn<Actor,String> nameCol,rolesCol;@FXML private ComboBox<TheatreEvent> eventCombo;@FXML private TextField roleField,searchField;@FXML private ListView<String> assignmentsList;
-    @FXML public void initialize(){idCol.setCellValueFactory(new PropertyValueFactory<>("id"));nameCol.setCellValueFactory(new PropertyValueFactory<>("fullName"));experienceCol.setCellValueFactory(new PropertyValueFactory<>("experience"));rolesCol.setCellValueFactory(new PropertyValueFactory<>("mainRoles"));searchField.textProperty().addListener((o,a,b)->filter());refresh();eventCombo.setItems(FXCollections.observableArrayList(EventManager.getAll().stream().filter(e->e.getType().equals("Спектакль")).toList()));eventCombo.valueProperty().addListener((o,a,b)->loadAssignments());}
-    @FXML private void handleAdd(){edit(null);}@FXML private void handleEdit(){Actor a=actorsTable.getSelectionModel().getSelectedItem();if(a==null){warn("Выберите актёра.");return;}edit(a);}
-    private void edit(Actor old){Dialog<ButtonType>d=new Dialog<>();d.setTitle(old==null?"Новый актёр":"Изменение актёра");ButtonType ok=new ButtonType("Сохранить",ButtonBar.ButtonData.OK_DONE);d.getDialogPane().getButtonTypes().addAll(ok,ButtonType.CANCEL);TextField name=new TextField(old==null?"":old.getFullName()),exp=new TextField(old==null?"":String.valueOf(old.getExperience())),roles=new TextField(old==null?"":old.getMainRoles());GridPane g=new GridPane();g.setVgap(8);g.addRow(0,new Label("ФИО"),name);g.addRow(1,new Label("Стаж (лет)"),exp);g.addRow(2,new Label("Основные роли"),roles);d.getDialogPane().setContent(g);d.showAndWait().ifPresent(b->{if(b==ok)try{if(name.getText().isBlank()||Integer.parseInt(exp.getText())<0)throw new IllegalArgumentException("Проверьте ФИО и стаж.");if(old==null)ActorManager.add(new Actor(ActorManager.nextId(),name.getText(),Integer.parseInt(exp.getText()),roles.getText()));else{old.update(name.getText(),Integer.parseInt(exp.getText()),roles.getText());ActorManager.update(old);}refresh();}catch(Exception e){warn(e.getMessage());}});}
-    @FXML private void handleDelete(){Actor a=actorsTable.getSelectionModel().getSelectedItem();if(a==null){warn("Выберите актёра.");return;}if(RoleAssignmentManager.actorAssigned(a.getId())){warn("Сначала снимите актёра со всех ролей.");return;}ActorManager.delete(a.getId());refresh();}
-    @FXML private void handleAssign(){Actor a=actorsTable.getSelectionModel().getSelectedItem();TheatreEvent e=eventCombo.getValue();try{if(a==null||e==null)throw new IllegalArgumentException("Выберите актёра и спектакль.");RoleAssignmentManager.assign(e.getId(),a.getId(),roleField.getText());roleField.clear();loadAssignments();}catch(Exception ex){warn(ex.getMessage());}}
-    @FXML private void handleRemoveAssignment(){TheatreEvent e=eventCombo.getValue();String selected=assignmentsList.getSelectionModel().getSelectedItem();if(e==null||selected==null){warn("Выберите назначение в списке.");return;}for(RoleAssignment r:RoleAssignmentManager.forEvent(e.getId())){Actor a=ActorManager.find(r.getActorId());String label=r.getRoleName()+" — "+(a==null?"актёр удалён":a.getFullName());if(label.equals(selected)){RoleAssignmentManager.remove(e.getId(),r.getActorId(),r.getRoleName());break;}}loadAssignments();}
-    private void loadAssignments(){assignmentsList.getItems().clear();if(eventCombo.getValue()!=null)for(RoleAssignment r:RoleAssignmentManager.forEvent(eventCombo.getValue().getId())){Actor a=ActorManager.find(r.getActorId());assignmentsList.getItems().add(r.getRoleName()+" — "+(a==null?"актёр удалён":a.getFullName()));}}
-    private void refresh(){filter();}
-    private void filter(){String q=searchField==null||searchField.getText()==null?"":searchField.getText().toLowerCase();actorsTable.setItems(FXCollections.observableArrayList(ActorManager.getAll().stream().filter(a->a.getFullName().toLowerCase().contains(q)||a.getMainRoles().toLowerCase().contains(q)||String.valueOf(a.getExperience()).contains(q)).toList()));}
-    private void warn(String s){new Alert(Alert.AlertType.WARNING,s).showAndWait();}
+
+    @FXML private TableView<Actor> actorsTable;
+    @FXML private TableColumn<Actor, Integer> idCol;
+    @FXML private TableColumn<Actor, Integer> experienceCol;
+    @FXML private TableColumn<Actor, String> nameCol;
+    @FXML private TableColumn<Actor, String> rolesCol;
+    @FXML private ComboBox<TheatreEvent> eventCombo;
+    @FXML private TextField roleField;
+    @FXML private TextField searchField;
+    @FXML private ListView<String> assignmentsList;
+
+    @FXML
+    public void initialize() {
+        idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
+        nameCol.setCellValueFactory(new PropertyValueFactory<>("fullName"));
+        experienceCol.setCellValueFactory(new PropertyValueFactory<>("experience"));
+        rolesCol.setCellValueFactory(new PropertyValueFactory<>("mainRoles"));
+
+        searchField.textProperty().addListener(
+                (observable, oldValue, newValue) -> filterActors()
+        );
+
+        List<TheatreEvent> plays = new ArrayList<>();
+
+        for (TheatreEvent event : EventManager.getAll()) {
+            if (event.getType().equals("Спектакль")) {
+                plays.add(event);
+            }
+        }
+
+        eventCombo.setItems(FXCollections.observableArrayList(plays));
+        eventCombo.valueProperty().addListener(
+                (observable, oldValue, newValue) -> loadAssignments()
+        );
+
+        refresh();
+    }
+
+    @FXML
+    private void handleAdd() {
+        editActor(null);
+    }
+
+    @FXML
+    private void handleEdit() {
+        Actor actor = actorsTable.getSelectionModel().getSelectedItem();
+
+        if (actor == null) {
+            showWarning("Выберите актёра.");
+            return;
+        }
+
+        editActor(actor);
+    }
+
+    private void editActor(Actor oldActor) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+
+        if (oldActor == null) {
+            dialog.setTitle("Новый актёр");
+        } else {
+            dialog.setTitle("Изменение актёра");
+        }
+
+        ButtonType saveButton = new ButtonType(
+                "Сохранить",
+                ButtonBar.ButtonData.OK_DONE
+        );
+
+        dialog.getDialogPane().getButtonTypes().addAll(
+                saveButton,
+                ButtonType.CANCEL
+        );
+
+        TextField nameField = new TextField();
+        TextField experienceField = new TextField();
+        TextField rolesField = new TextField();
+
+        if (oldActor != null) {
+            nameField.setText(oldActor.getFullName());
+            experienceField.setText(String.valueOf(oldActor.getExperience()));
+            rolesField.setText(oldActor.getMainRoles());
+        }
+
+        GridPane form = new GridPane();
+        form.setVgap(8);
+        form.setHgap(10);
+
+        form.addRow(0, new Label("ФИО"), nameField);
+        form.addRow(1, new Label("Стаж (лет)"), experienceField);
+        form.addRow(2, new Label("Основные роли"), rolesField);
+
+        dialog.getDialogPane().setContent(form);
+
+        dialog.showAndWait().ifPresent(button -> {
+            if (button != saveButton) {
+                return;
+            }
+
+            try {
+                String name = nameField.getText().trim();
+                int experience = Integer.parseInt(experienceField.getText());
+
+                if (name.isBlank() || experience < 0) {
+                    throw new IllegalArgumentException("Проверьте ФИО и стаж.");
+                }
+
+                if (oldActor == null) {
+                    Actor actor = new Actor(
+                            ActorManager.nextId(),
+                            name,
+                            experience,
+                            rolesField.getText()
+                    );
+
+                    ActorManager.add(actor);
+                } else {
+                    oldActor.update(name, experience, rolesField.getText());
+                    ActorManager.update(oldActor);
+                }
+
+                refresh();
+
+            } catch (Exception e) {
+                showWarning(e.getMessage());
+            }
+        });
+    }
+
+    @FXML
+    private void handleDelete() {
+        Actor actor = actorsTable.getSelectionModel().getSelectedItem();
+
+        if (actor == null) {
+            showWarning("Выберите актёра.");
+            return;
+        }
+
+        if (RoleAssignmentManager.actorAssigned(actor.getId())) {
+            showWarning("Сначала снимите актёра со всех ролей.");
+            return;
+        }
+
+        ActorManager.delete(actor.getId());
+        refresh();
+    }
+
+    @FXML
+    private void handleAssign() {
+        Actor actor = actorsTable.getSelectionModel().getSelectedItem();
+        TheatreEvent event = eventCombo.getValue();
+
+        try {
+            if (actor == null || event == null) {
+                throw new IllegalArgumentException("Выберите актёра и спектакль.");
+            }
+
+            RoleAssignmentManager.assign(
+                    event.getId(),
+                    actor.getId(),
+                    roleField.getText()
+            );
+
+            roleField.clear();
+            loadAssignments();
+
+        } catch (Exception e) {
+            showWarning(e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleRemoveAssignment() {
+        TheatreEvent event = eventCombo.getValue();
+        String selected = assignmentsList.getSelectionModel().getSelectedItem();
+
+        if (event == null || selected == null) {
+            showWarning("Выберите назначение в списке.");
+            return;
+        }
+
+        for (RoleAssignment assignment : RoleAssignmentManager.forEvent(event.getId())) {
+            Actor actor = ActorManager.find(assignment.getActorId());
+
+            String actorName = actor == null ? "актёр удалён" : actor.getFullName();
+            String assignmentName = assignment.getRoleName() + " — " + actorName;
+
+            if (assignmentName.equals(selected)) {
+                RoleAssignmentManager.remove(
+                        event.getId(),
+                        assignment.getActorId(),
+                        assignment.getRoleName()
+                );
+                break;
+            }
+        }
+
+        loadAssignments();
+    }
+
+    private void loadAssignments() {
+        assignmentsList.getItems().clear();
+
+        TheatreEvent event = eventCombo.getValue();
+        if (event == null) {
+            return;
+        }
+
+        for (RoleAssignment assignment : RoleAssignmentManager.forEvent(event.getId())) {
+            Actor actor = ActorManager.find(assignment.getActorId());
+
+            String actorName = actor == null ? "актёр удалён" : actor.getFullName();
+            assignmentsList.getItems().add(
+                    assignment.getRoleName() + " — " + actorName
+            );
+        }
+    }
+
+    private void refresh() {
+        filterActors();
+    }
+
+    private void filterActors() {
+        String search = "";
+
+        if (searchField != null && searchField.getText() != null) {
+            search = searchField.getText().toLowerCase();
+        }
+
+        List<Actor> result = new ArrayList<>();
+
+        for (Actor actor : ActorManager.getAll()) {
+            boolean matchesName = actor.getFullName().toLowerCase().contains(search);
+            boolean matchesRole = actor.getMainRoles().toLowerCase().contains(search);
+            boolean matchesExperience = String.valueOf(actor.getExperience()).contains(search);
+
+            if (matchesName || matchesRole || matchesExperience) {
+                result.add(actor);
+            }
+        }
+
+        actorsTable.setItems(FXCollections.observableArrayList(result));
+    }
+
+    private void showWarning(String message) {
+        new Alert(Alert.AlertType.WARNING, message).showAndWait();
+    }
 }

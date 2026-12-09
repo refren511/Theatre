@@ -1,8 +1,115 @@
 package com.example.theatre;
-import java.time.*;import java.util.*;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 public class ReviewManager {
-    public static List<Review> getAll(){List<Review>a=new ArrayList<>();for(String l:TextFile.read("reviews.txt")){String[]p=l.split(";",-1);try{if(p.length>=6)a.add(new Review(Integer.parseInt(p[0]),Integer.parseInt(p[1]),p[2],Integer.parseInt(p[3]),p[4],LocalDate.parse(p[5])));}catch(Exception ignored){}}return a;}
-    public static void add(int eventId,String login,int rating,String text){if(text==null||text.isBlank()||rating<1||rating>5)throw new IllegalArgumentException("Введите текст отзыва и оценку от 1 до 5.");if(!TicketManager.hasValidPastTicket(login,eventId))throw new IllegalStateException("Оставить отзыв можно после посещения спектакля при наличии билета.");List<String>lines=TextFile.read("reviews.txt");for(int i=0;i<lines.size();i++){String[]p=lines.get(i).split(";",-1);if(p.length>=6&&p[1].equals(String.valueOf(eventId))&&p[2].equals(login)){lines.set(i,p[0]+";"+eventId+";"+login+";"+rating+";"+TextFile.clean(text)+";"+LocalDate.now());TextFile.write("reviews.txt",lines);return;}}TextFile.append("reviews.txt",TextFile.nextId("reviews.txt")+";"+eventId+";"+login+";"+rating+";"+TextFile.clean(text)+";"+LocalDate.now());}
-    public static double average(int eventId){int sum=0,n=0;for(Review r:getAll())if(r.getEventId()==eventId){sum+=r.getRating();n++;}return n==0?0:(double)sum/n;}
-    public static Review findByUser(int eventId,String login){for(Review r:getAll())if(r.getEventId()==eventId&&r.getLogin().equals(login))return r;return null;}
+
+    private static final String FILE = "reviews.txt";
+
+    public static List<Review> getAll() {
+        List<Review> reviews = new ArrayList<>();
+
+        for (String line : TextFile.read(FILE)) {
+            String[] parts = line.split(";", -1);
+
+            try {
+                if (parts.length >= 6) {
+                    Review review = new Review(
+                            Integer.parseInt(parts[0]),
+                            Integer.parseInt(parts[1]),
+                            parts[2],
+                            Integer.parseInt(parts[3]),
+                            parts[4],
+                            LocalDate.parse(parts[5])
+                    );
+
+                    reviews.add(review);
+                }
+            } catch (Exception e) {
+                System.out.println("Не удалось прочитать отзыв: " + line);
+            }
+        }
+
+        return reviews;
+    }
+
+    public static void add(int eventId, String login, int rating, String text) {
+        if (text == null || text.isBlank()) {
+            throw new IllegalArgumentException("Введите текст отзыва.");
+        }
+
+        if (rating < 1 || rating > 5) {
+            throw new IllegalArgumentException("Оценка должна быть от 1 до 5.");
+        }
+
+        if (!TicketManager.hasValidPastTicket(login, eventId)) {
+            throw new IllegalStateException(
+                    "Оставить отзыв можно после посещения спектакля при наличии билета."
+            );
+        }
+
+        List<String> lines = TextFile.read(FILE);
+
+        for (int i = 0; i < lines.size(); i++) {
+            String[] parts = lines.get(i).split(";", -1);
+
+            if (parts.length >= 6
+                    && parts[1].equals(String.valueOf(eventId))
+                    && parts[2].equals(login)) {
+
+                lines.set(
+                        i,
+                        parts[0] + ";"
+                                + eventId + ";"
+                                + login + ";"
+                                + rating + ";"
+                                + TextFile.clean(text) + ";"
+                                + LocalDate.now()
+                );
+
+                TextFile.write(FILE, lines);
+                return;
+            }
+        }
+
+        String newReview = TextFile.nextId(FILE) + ";"
+                + eventId + ";"
+                + login + ";"
+                + rating + ";"
+                + TextFile.clean(text) + ";"
+                + LocalDate.now();
+
+        TextFile.append(FILE, newReview);
+    }
+
+    public static double average(int eventId) {
+        int totalRating = 0;
+        int reviewCount = 0;
+
+        for (Review review : getAll()) {
+            if (review.getEventId() == eventId) {
+                totalRating += review.getRating();
+                reviewCount++;
+            }
+        }
+
+        if (reviewCount == 0) {
+            return 0;
+        }
+
+        return (double) totalRating / reviewCount;
+    }
+
+    public static Review findByUser(int eventId, String login) {
+        for (Review review : getAll()) {
+            if (review.getEventId() == eventId
+                    && review.getLogin().equals(login)) {
+                return review;
+            }
+        }
+
+        return null;
+    }
 }
