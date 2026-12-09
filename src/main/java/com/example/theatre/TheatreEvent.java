@@ -10,4 +10,5 @@ public class TheatreEvent {
     public LocalDate getPremiereDate(){return premiereDate;} public String getDescription(){return description;} public LocalDateTime getDateTime(){return dateTime;} public String getHallId(){return hallId;}
     public String getDateText(){return dateTime.toString().replace('T',' ');}
     public void update(String t,String ty,String d,LocalDate p,String desc,LocalDateTime dt,String h){title=t;type=ty;director=d;premiereDate=p;description=desc;dateTime=dt;hallId=h;}
+    @Override public String toString(){return title+" — "+getDateText();}
 }
