@@ -8,5 +8,6 @@
   <Separator/><Label text="Распределение актёров по ролям" style="-fx-font-weight:bold"/>
   <HBox spacing="8"><ComboBox fx:id="eventCombo" promptText="Выберите спектакль" HBox.hgrow="ALWAYS"/><TextField fx:id="roleField" promptText="Название роли" HBox.hgrow="ALWAYS"/><Button text="Назначить выбранного актёра" onAction="#handleAssign"/></HBox>
   <ListView fx:id="assignmentsList" prefHeight="110"/>
+  <Button text="Снять выбранное назначение" onAction="#handleRemoveAssignment" maxWidth="Infinity"/>
  </VBox></children>
 </AnchorPane>
