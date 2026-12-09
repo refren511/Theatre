@@ -7,7 +7,7 @@ public class EventManager {
     private static String line(TheatreEvent e){return e.getId()+";"+TextFile.clean(e.getTitle())+";"+e.getType()+";"+TextFile.clean(e.getDirector())+";"+(e.getPremiereDate()==null?"":e.getPremiereDate())+";"+TextFile.clean(e.getDescription())+";"+e.getDateTime()+";"+e.getHallId();}
     public static void save(){List<String> a=new ArrayList<>();for(TheatreEvent e:events)a.add(line(e));TextFile.write(FILE,a);}
     public static void add(TheatreEvent e){load();events.add(e);save();}
-    public static void update(TheatreEvent e){save();}
+    public static void update(TheatreEvent e){load();for(int i=0;i<events.size();i++)if(events.get(i).getId()==e.getId()){events.set(i,e);break;}save();}
     public static void delete(int id){load();events.removeIf(e->e.getId()==id);save();}
     public static TheatreEvent find(int id){for(TheatreEvent e:getAll())if(e.getId()==id)return e;return null;}
     public static int nextId(){return TextFile.nextId(FILE);}
