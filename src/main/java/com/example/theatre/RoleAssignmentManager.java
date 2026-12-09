@@ -1,9 +1,106 @@
 package com.example.theatre;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class RoleAssignmentManager {
-    public static List<RoleAssignment> getAll(){List<RoleAssignment>a=new ArrayList<>();for(String l:TextFile.read("roles.txt")){String[]p=l.split(";",-1);try{if(p.length>=4)a.add(new RoleAssignment(Integer.parseInt(p[0]),Integer.parseInt(p[1]),Integer.parseInt(p[2]),p[3]));}catch(Exception ignored){}}return a;}
-    public static void assign(int eventId,int actorId,String role){if(role==null||role.isBlank())throw new IllegalArgumentException("Укажите название роли.");for(RoleAssignment a:getAll())if(a.getEventId()==eventId&&a.getActorId()==actorId){if(a.getRoleName().equalsIgnoreCase(role))throw new IllegalStateException("Актёр уже назначен на эту роль.");throw new IllegalStateException("Актёр уже занят в этом спектакле на другой роли.");}TextFile.append("roles.txt",TextFile.nextId("roles.txt")+";"+eventId+";"+actorId+";"+TextFile.clean(role));}
-    public static List<RoleAssignment> forEvent(int eventId){List<RoleAssignment>a=new ArrayList<>();for(RoleAssignment r:getAll())if(r.getEventId()==eventId)a.add(r);return a;}
-    public static void remove(int eventId,int actorId,String role){List<String>lines=TextFile.read("roles.txt");lines.removeIf(l->{String[]p=l.split(";",-1);try{return Integer.parseInt(p[1])==eventId&&Integer.parseInt(p[2])==actorId&&p[3].equals(role);}catch(Exception e){return false;}});TextFile.write("roles.txt",lines);}
-    public static boolean actorAssigned(int actorId){for(RoleAssignment r:getAll())if(r.getActorId()==actorId)return true;return false;}
+
+    private static final String FILE = "roles.txt";
+
+    public static List<RoleAssignment> getAll() {
+        List<RoleAssignment> assignments = new ArrayList<>();
+
+        for (String line : TextFile.read(FILE)) {
+            String[] parts = line.split(";", -1);
+
+            try {
+                if (parts.length >= 4) {
+                    RoleAssignment assignment = new RoleAssignment(
+                            Integer.parseInt(parts[0]),
+                            Integer.parseInt(parts[1]),
+                            Integer.parseInt(parts[2]),
+                            parts[3]
+                    );
+
+                    assignments.add(assignment);
+                }
+            } catch (Exception e) {
+                System.out.println("Не удалось прочитать назначение: " + line);
+            }
+        }
+
+        return assignments;
+    }
+
+    public static void assign(int eventId, int actorId, String role) {
+        if (role == null || role.isBlank()) {
+            throw new IllegalArgumentException("Укажите название роли.");
+        }
+
+        for (RoleAssignment assignment : getAll()) {
+            if (assignment.getEventId() == eventId
+                    && assignment.getActorId() == actorId) {
+
+                if (assignment.getRoleName().equalsIgnoreCase(role)) {
+                    throw new IllegalStateException("Актёр уже назначен на эту роль.");
+                }
+
+                throw new IllegalStateException(
+                        "Актёр уже занят в этом спектакле на другой роли."
+                );
+            }
+        }
+
+        String line = TextFile.nextId(FILE) + ";"
+                + eventId + ";"
+                + actorId + ";"
+                + TextFile.clean(role);
+
+        TextFile.append(FILE, line);
+    }
+
+    public static List<RoleAssignment> forEvent(int eventId) {
+        List<RoleAssignment> result = new ArrayList<>();
+
+        for (RoleAssignment assignment : getAll()) {
+            if (assignment.getEventId() == eventId) {
+                result.add(assignment);
+            }
+        }
+
+        return result;
+    }
+
+    public static void remove(int eventId, int actorId, String role) {
+        List<String> lines = TextFile.read(FILE);
+        List<String> result = new ArrayList<>();
+
+        for (String line : lines) {
+            String[] parts = line.split(";", -1);
+
+            try {
+                boolean sameAssignment = Integer.parseInt(parts[1]) == eventId
+                        && Integer.parseInt(parts[2]) == actorId
+                        && parts[3].equals(role);
+
+                if (!sameAssignment) {
+                    result.add(line);
+                }
+            } catch (Exception e) {
+                result.add(line);
+            }
+        }
+
+        TextFile.write(FILE, result);
+    }
+
+    public static boolean actorAssigned(int actorId) {
+        for (RoleAssignment assignment : getAll()) {
+            if (assignment.getActorId() == actorId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
