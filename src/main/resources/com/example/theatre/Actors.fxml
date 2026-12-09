@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<AnchorPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.theatre.ActorsController">
+ <children><VBox spacing="8" AnchorPane.topAnchor="10" AnchorPane.bottomAnchor="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10">
+  <TableView fx:id="actorsTable" VBox.vgrow="ALWAYS"><columns><TableColumn fx:id="idCol" text="ID" prefWidth="45"/><TableColumn fx:id="nameCol" text="ФИО" prefWidth="230"/><TableColumn fx:id="experienceCol" text="Стаж" prefWidth="80"/><TableColumn fx:id="rolesCol" text="Основные роли" prefWidth="220"/></columns></TableView>
+  <HBox spacing="8"><Button text="Добавить" onAction="#handleAdd"/><Button text="Изменить" onAction="#handleEdit"/><Button text="Удалить" onAction="#handleDelete"/></HBox>
+  <Separator/><Label text="Распределение актёров по ролям" style="-fx-font-weight:bold"/>
+  <HBox spacing="8"><ComboBox fx:id="eventCombo" promptText="Выберите спектакль" HBox.hgrow="ALWAYS"/><TextField fx:id="roleField" promptText="Название роли" HBox.hgrow="ALWAYS"/><Button text="Назначить выбранного актёра" onAction="#handleAssign"/></HBox>
+  <ListView fx:id="assignmentsList" prefHeight="110"/>
+ </VBox></children>
+</AnchorPane>

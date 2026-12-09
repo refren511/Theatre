@@ -1,29 +1,13 @@
 package com.example.theatre;
-
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-
 public class TheatreEvent {
-    private final long id;
-    private String title, type, hall, director, description, premiereDate;
-    private LocalDateTime dateTime;
-    private int capacity;
-    private double basePrice;
-
-    public TheatreEvent(long id, String title, String type, LocalDateTime dateTime, String hall,
-                        String director, String premiereDate, String description, int capacity, double basePrice) {
-        this.id=id; this.title=title; this.type=type; this.dateTime=dateTime; this.hall=hall;
-        this.director=director; this.premiereDate=premiereDate; this.description=description;
-        this.capacity=capacity; this.basePrice=basePrice;
+    private int id; private String title,type,director,description,hallId; private LocalDate premiereDate; private LocalDateTime dateTime;
+    public TheatreEvent(int id,String title,String type,String director,LocalDate premiereDate,String description,LocalDateTime dateTime,String hallId){
+        this.id=id;this.title=title;this.type=type;this.director=director;this.premiereDate=premiereDate;this.description=description;this.dateTime=dateTime;this.hallId=hallId;
     }
-    public long getId(){return id;} public String getTitle(){return title;} public String getType(){return type;}
-    public LocalDateTime getDateTime(){return dateTime;} public String getHall(){return hall;}
-    public String getDirector(){return director;} public String getPremiereDate(){return premiereDate;}
-    public String getDescription(){return description;} public int getCapacity(){return capacity;}
-    public double getBasePrice(){return basePrice;}
-    public void update(String title,String type,LocalDateTime dateTime,String hall,String director,String premiereDate,
-                       String description,int capacity,double basePrice){
-        this.title=title;this.type=type;this.dateTime=dateTime;this.hall=hall;this.director=director;
-        this.premiereDate=premiereDate;this.description=description;this.capacity=capacity;this.basePrice=basePrice;
-    }
-    @Override public String toString(){return title+" ("+dateTime.toLocalDate()+")";}
+    public int getId(){return id;} public String getTitle(){return title;} public String getType(){return type;} public String getDirector(){return director;}
+    public LocalDate getPremiereDate(){return premiereDate;} public String getDescription(){return description;} public LocalDateTime getDateTime(){return dateTime;} public String getHallId(){return hallId;}
+    public String getDateText(){return dateTime.toString().replace('T',' ');}
+    public void update(String t,String ty,String d,LocalDate p,String desc,LocalDateTime dt,String h){title=t;type=ty;director=d;premiereDate=p;description=desc;dateTime=dt;hallId=h;}
 }

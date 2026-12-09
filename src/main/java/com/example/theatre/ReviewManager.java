@@ -1,30 +1,7 @@
 package com.example.theatre;
-
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import java.util.ArrayList;
-import java.util.List;
-
+import java.time.*;import java.util.*;
 public class ReviewManager {
-    private static final String FILE_NAME="reviews.txt";
-    private static final ObservableList<Review> reviews=FXCollections.observableArrayList();
-    public static ObservableList<Review> getAllReviews(){return reviews;}
-    public static void loadReviews(){
-        reviews.clear();
-        for(String line:TextFile.read(FILE_NAME))try{
-            String[] p=line.split(";",-1);reviews.add(new Review(Long.parseLong(p[0]),p[1],Integer.parseInt(p[2]),p[3]));
-        }catch(Exception e){System.out.println("Ошибка чтения отзыва: "+line);}
-    }
-    public static void saveReviews(){
-        List<String> lines=new ArrayList<>();
-        for(Review r:reviews)lines.add(r.getEventId()+";"+r.getUsername()+";"+r.getRating()+";"+r.getText());
-        TextFile.write(FILE_NAME,lines);
-    }
-    public static boolean addReview(Review review){
-        boolean exists=reviews.stream().anyMatch(r->r.getEventId()==review.getEventId()&&r.getUsername().equals(review.getUsername()));
-        if(exists)return false;reviews.add(review);saveReviews();return true;
-    }
-    public static double averageRating(long eventId){
-        return reviews.stream().filter(r->r.getEventId()==eventId).mapToInt(Review::getRating).average().orElse(0);
-    }
+    public static List<Review> getAll(){List<Review>a=new ArrayList<>();for(String l:TextFile.read("reviews.txt")){String[]p=l.split(";",-1);try{if(p.length>=6)a.add(new Review(Integer.parseInt(p[0]),Integer.parseInt(p[1]),p[2],Integer.parseInt(p[3]),p[4],LocalDate.parse(p[5])));}catch(Exception ignored){}}return a;}
+    public static void add(int eventId,String login,int rating,String text){if(text==null||text.isBlank()||rating<1||rating>5)throw new IllegalArgumentException("Введите текст отзыва и оценку от 1 до 5.");if(!TicketManager.hasValidPastTicket(login,eventId))throw new IllegalStateException("Оставить отзыв можно после посещения спектакля при наличии билета.");for(Review r:getAll())if(r.getEventId()==eventId&&r.getLogin().equals(login))throw new IllegalStateException("Вы уже оставляли отзыв об этом спектакле.");TextFile.append("reviews.txt",TextFile.nextId("reviews.txt")+";"+eventId+";"+login+";"+rating+";"+TextFile.clean(text)+";"+LocalDate.now());}
+    public static double average(int eventId){int sum=0,n=0;for(Review r:getAll())if(r.getEventId()==eventId){sum+=r.getRating();n++;}return n==0?0:(double)sum/n;}
 }

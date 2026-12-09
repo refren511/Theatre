@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<AnchorPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.theatre.UsersController">
+ <children><VBox spacing="10" AnchorPane.topAnchor="10" AnchorPane.bottomAnchor="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10">
+  <Label text="Учётные записи пользователей" style="-fx-font-size:16px;-fx-font-weight:bold"/>
+  <TableView fx:id="usersTable" VBox.vgrow="ALWAYS"><columns><TableColumn fx:id="loginCol" text="Логин" prefWidth="200"/><TableColumn fx:id="roleCol" text="Роль" prefWidth="160"/><TableColumn fx:id="blockedCol" text="Заблокирован" prefWidth="160"/></columns></TableView>
+  <Button text="Заблокировать / разблокировать" onAction="#handleToggle"/>
+ </VBox></children>
+</AnchorPane>

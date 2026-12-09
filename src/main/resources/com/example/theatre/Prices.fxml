@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<AnchorPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.theatre.PricesController">
+ <children><VBox spacing="10" AnchorPane.topAnchor="20" AnchorPane.leftAnchor="20" AnchorPane.rightAnchor="20">
+  <Label text="Стоимость билетов по категориям мест" style="-fx-font-size:16px;-fx-font-weight:bold"/>
+  <ComboBox fx:id="eventCombo" promptText="Выберите мероприятие" maxWidth="Infinity"/>
+  <ListView fx:id="priceList" prefHeight="220"/>
+  <HBox spacing="8"><ComboBox fx:id="categoryCombo" promptText="Категория"/><TextField fx:id="priceField" promptText="Новая цена, руб."/><Button text="Сохранить цену" onAction="#handleSave"/></HBox>
+ </VBox></children>
+</AnchorPane>

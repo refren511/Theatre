@@ -1,14 +1,9 @@
 package com.example.theatre;
-
+import java.time.LocalDateTime;
 public class Ticket {
-    private final long id,eventId;
-    private final String username,seat;
-    private final double price;
-    private boolean returned;
-    public Ticket(long id,long eventId,String username,String seat,double price,boolean returned){
-        this.id=id;this.eventId=eventId;this.username=username;this.seat=seat;this.price=price;this.returned=returned;
-    }
-    public long getId(){return id;} public long getEventId(){return eventId;} public String getUsername(){return username;}
-    public String getSeat(){return seat;} public double getPrice(){return price;} public boolean isReturned(){return returned;}
-    public void setReturned(boolean returned){this.returned=returned;}
+    private int id,eventId; private String seatId,buyerLogin,status; private double price; private LocalDateTime purchaseDate;
+    public Ticket(int id,int eventId,String seatId,String buyerLogin,double price,String status,LocalDateTime purchaseDate){this.id=id;this.eventId=eventId;this.seatId=seatId;this.buyerLogin=buyerLogin;this.price=price;this.status=status;this.purchaseDate=purchaseDate;}
+    public int getId(){return id;} public int getEventId(){return eventId;} public String getSeatId(){return seatId;} public String getBuyerLogin(){return buyerLogin;}
+    public double getPrice(){return price;} public String getStatus(){return status;} public LocalDateTime getPurchaseDate(){return purchaseDate;}
+    public void setStatus(String s){status=s;} public String getPriceText(){return String.format("%.2f ₽",price);}
 }

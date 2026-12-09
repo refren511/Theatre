@@ -1,8 +1,6 @@
 package com.example.theatre;
-
 public class RoleAssignment {
-    private final long eventId,actorId;
-    private final String roleName;
-    public RoleAssignment(long eventId,long actorId,String roleName){this.eventId=eventId;this.actorId=actorId;this.roleName=roleName;}
-    public long getEventId(){return eventId;} public long getActorId(){return actorId;} public String getRoleName(){return roleName;}
+    private int id,eventId,actorId; private String roleName;
+    public RoleAssignment(int id,int eventId,int actorId,String roleName){this.id=id;this.eventId=eventId;this.actorId=actorId;this.roleName=roleName;}
+    public int getId(){return id;} public int getEventId(){return eventId;} public int getActorId(){return actorId;} public String getRoleName(){return roleName;}
 }
