@@ -1,14 +1,110 @@
 package com.example.theatre;
-import java.time.*;import java.util.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
 public class EventManager {
-    private static final String FILE="events.txt"; private static final List<TheatreEvent> events=new ArrayList<>();
-    public static List<TheatreEvent> getAll(){load();return events;}
-    public static void load(){events.clear();for(String l:TextFile.read(FILE)){String[] p=l.split(";",-1);try{if(p.length>=8)events.add(new TheatreEvent(Integer.parseInt(p[0]),p[1],p[2],p[3],p[4].isBlank()?null:LocalDate.parse(p[4]),p[5],LocalDateTime.parse(p[6]),p[7]));}catch(Exception e){System.out.println("Пропущена запись events.txt: "+l);}}}
-    private static String line(TheatreEvent e){return e.getId()+";"+TextFile.clean(e.getTitle())+";"+e.getType()+";"+TextFile.clean(e.getDirector())+";"+(e.getPremiereDate()==null?"":e.getPremiereDate())+";"+TextFile.clean(e.getDescription())+";"+e.getDateTime()+";"+e.getHallId();}
-    public static void save(){List<String> a=new ArrayList<>();for(TheatreEvent e:events)a.add(line(e));TextFile.write(FILE,a);}
-    public static void add(TheatreEvent e){load();events.add(e);save();}
-    public static void update(TheatreEvent e){load();for(int i=0;i<events.size();i++)if(events.get(i).getId()==e.getId()){events.set(i,e);break;}save();}
-    public static void delete(int id){load();events.removeIf(e->e.getId()==id);save();}
-    public static TheatreEvent find(int id){for(TheatreEvent e:getAll())if(e.getId()==id)return e;return null;}
-    public static int nextId(){return TextFile.nextId(FILE);}
+
+    private static final String FILE = "events.txt";
+    private static final List<TheatreEvent> events = new ArrayList<>();
+
+    public static List<TheatreEvent> getAll() {
+        load();
+        return events;
+    }
+
+    public static void load() {
+        events.clear();
+
+        for (String line : TextFile.read(FILE)) {
+            String[] parts = line.split(";", -1);
+
+            try {
+                if (parts.length >= 8) {
+                    LocalDate premiereDate = null;
+
+                    if (!parts[4].isBlank()) {
+                        premiereDate = LocalDate.parse(parts[4]);
+                    }
+
+                    TheatreEvent event = new TheatreEvent(
+                            Integer.parseInt(parts[0]),
+                            parts[1],
+                            parts[2],
+                            parts[3],
+                            premiereDate,
+                            parts[5],
+                            LocalDateTime.parse(parts[6]),
+                            parts[7]
+                    );
+
+                    events.add(event);
+                }
+            } catch (Exception e) {
+                System.out.println("Не удалось прочитать мероприятие: " + line);
+            }
+        }
+    }
+
+    private static String toFileLine(TheatreEvent event) {
+        return event.getId() + ";"
+                + TextFile.clean(event.getTitle()) + ";"
+                + event.getType() + ";"
+                + TextFile.clean(event.getDirector()) + ";"
+                + (event.getPremiereDate() == null ? "" : event.getPremiereDate()) + ";"
+                + TextFile.clean(event.getDescription()) + ";"
+                + event.getDateTime() + ";"
+                + event.getHallId();
+    }
+
+    public static void save() {
+        List<String> lines = new ArrayList<>();
+
+        for (TheatreEvent event : events) {
+            lines.add(toFileLine(event));
+        }
+
+        TextFile.write(FILE, lines);
+    }
+
+    public static void add(TheatreEvent event) {
+        load();
+        events.add(event);
+        save();
+    }
+
+    public static void update(TheatreEvent event) {
+        load();
+
+        for (int i = 0; i < events.size(); i++) {
+            if (events.get(i).getId() == event.getId()) {
+                events.set(i, event);
+                break;
+            }
+        }
+
+        save();
+    }
+
+    public static void delete(int id) {
+        load();
+        events.removeIf(event -> event.getId() == id);
+        save();
+    }
+
+    public static TheatreEvent find(int id) {
+        for (TheatreEvent event : getAll()) {
+            if (event.getId() == id) {
+                return event;
+            }
+        }
+
+        return null;
+    }
+
+    public static int nextId() {
+        return TextFile.nextId(FILE);
+    }
 }
