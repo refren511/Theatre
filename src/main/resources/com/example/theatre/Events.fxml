@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<AnchorPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.theatre.EventsController">
+ <children><VBox spacing="8" AnchorPane.topAnchor="10" AnchorPane.bottomAnchor="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10">
+  <HBox spacing="8"><TextField fx:id="searchField" promptText="Поиск по названию, дате или залу" HBox.hgrow="ALWAYS"/><ComboBox fx:id="typeFilter" promptText="Тип мероприятия"/></HBox>
+  <SplitPane dividerPositions="0.62" VBox.vgrow="ALWAYS">
+   <items><TableView fx:id="eventsTable"><columns><TableColumn fx:id="idCol" text="ID" prefWidth="45"/><TableColumn fx:id="titleCol" text="Название" prefWidth="170"/><TableColumn fx:id="typeCol" text="Тип" prefWidth="90"/><TableColumn fx:id="hallCol" text="Зал" prefWidth="100"/><TableColumn fx:id="dateCol" text="Дата и время" prefWidth="150"/></columns></TableView>
+    <VBox spacing="8" style="-fx-padding:10"><Label text="Информация о мероприятии" style="-fx-font-weight:bold"/><Label fx:id="detailsLabel" wrapText="true" VBox.vgrow="ALWAYS"/><HBox spacing="6"><Button fx:id="addButton" text="Добавить" onAction="#handleAdd"/><Button fx:id="editButton" text="Изменить" onAction="#handleEdit"/><Button fx:id="deleteButton" text="Удалить" onAction="#handleDelete"/></HBox></VBox>
+   </items>
+  </SplitPane>
+ </VBox></children>
+</AnchorPane>

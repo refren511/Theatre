@@ -1,36 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.example.theatre.MainMenuController">
-    <top>
-        <MenuBar>
-            <menus>
-                <Menu text="Файл">
-                    <items>
-                        <MenuItem text="Выход" onAction="#handleClose"/>
-                    </items>
-                </Menu>
-                <Menu text="Помощь">
-                    <items>
-                        <MenuItem text="О программе" onAction="#handleAbout"/>
-                    </items>
-                </Menu>
-            </menus>
-        </MenuBar>
-    </top>
-    <center>
-        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE"/>
-    </center>
-    <bottom>
-        <HBox alignment="CENTER_LEFT" spacing="10">
-            <padding><Insets top="8" right="12" bottom="8" left="12"/></padding>
-            <Label fx:id="userLabel" text="Пользователь"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label text="Учебный проект «Театр»"/>
-        </HBox>
-    </bottom>
+<?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.theatre.MainMenuController">
+ <top><VBox><MenuBar><menus><Menu text="Файл"><items><MenuItem text="Выйти из системы" onAction="#handleLogout"/></items></Menu><Menu text="Помощь"><items><MenuItem text="О программе" onAction="#handleAbout"/></items></Menu></menus></MenuBar><HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding:8"><Label fx:id="userLabel"/></HBox></VBox></top>
+ <center><TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
+  <tabs>
+   <Tab text="Мероприятия"><content><fx:include source="Events.fxml"/></content></Tab>
+   <Tab text="Актёры"><content><fx:include source="Actors.fxml"/></content></Tab>
+   <Tab text="Билеты"><content><fx:include source="Tickets.fxml"/></content></Tab>
+   <Tab text="Отзывы"><content><fx:include source="Reviews.fxml"/></content></Tab>
+   <Tab text="Цены"><content><fx:include source="Prices.fxml"/></content></Tab>
+   <Tab text="Аналитика"><content><fx:include source="Analytics.fxml"/></content></Tab>
+   <Tab text="Пользователи"><content><fx:include source="Users.fxml"/></content></Tab>
+  </tabs>
+ </TabPane></center>
 </BorderPane>

@@ -1,51 +1,14 @@
 package com.example.theatre;
-
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
+import java.time.*;import java.util.*;
 public class TicketManager {
-    private static final String FILE_NAME="tickets.txt";
-    private static final ObservableList<Ticket> tickets=FXCollections.observableArrayList();
-    public static ObservableList<Ticket> getAllTickets(){return tickets;}
-    public static void loadTickets(){
-        tickets.clear();
-        for(String line:TextFile.read(FILE_NAME))try{
-            String[] p=line.split(";",-1);
-            tickets.add(new Ticket(Long.parseLong(p[0]),Long.parseLong(p[1]),p[2],p[3],Double.parseDouble(p[4]),Boolean.parseBoolean(p[5])));
-        }catch(Exception e){System.out.println("Ошибка чтения билета: "+line);}
-    }
-    public static void saveTickets(){
-        List<String> lines=new ArrayList<>();
-        for(Ticket t:tickets)lines.add(t.getId()+";"+t.getEventId()+";"+t.getUsername()+";"+t.getSeat()+";"+t.getPrice()+";"+t.isReturned());
-        TextFile.write(FILE_NAME,lines);
-    }
-    public static long nextId(){return tickets.stream().mapToLong(Ticket::getId).max().orElse(0)+1;}
-    public static List<String> getFreeSeats(TheatreEvent event){
-        Set<String> occupied=new HashSet<>();
-        for(Ticket t:tickets)if(t.getEventId()==event.getId()&&!t.isReturned())occupied.add(t.getSeat());
-        List<String> free=new ArrayList<>();
-        for(int i=1;i<=event.getCapacity();i++){
-            int row=(i-1)/10+1,place=(i-1)%10+1;
-            String category=i<=Math.max(1,event.getCapacity()/10)?"VIP":i>event.getCapacity()-Math.max(1,event.getCapacity()/5)?"Эконом":"Стандарт";
-            String seat="Ряд "+row+", место "+place+" — "+category;
-            if(!occupied.contains(seat))free.add(seat);
-        }
-        return free;
-    }
-    public static double getPrice(TheatreEvent event,String seat){
-        if(seat.endsWith("VIP"))return event.getBasePrice()*1.5;
-        if(seat.endsWith("Эконом"))return event.getBasePrice()*0.8;
-        return event.getBasePrice();
-    }
-    public static void buyTicket(Ticket ticket){tickets.add(ticket);saveTickets();}
-    public static boolean refundTicket(Ticket ticket){
-        TheatreEvent e=EventManager.findById(ticket.getEventId());
-        if(ticket.isReturned()||e==null||!e.getDateTime().isAfter(LocalDateTime.now()))return false;
-        ticket.setReturned(true);saveTickets();return true;
-    }
+    private static final String FILE="tickets.txt";private static final List<Ticket> tickets=new ArrayList<>();
+    public static List<Ticket> getAll(){tickets.clear();for(String l:TextFile.read(FILE)){String[]p=l.split(";",-1);try{if(p.length>=7)tickets.add(new Ticket(Integer.parseInt(p[0]),Integer.parseInt(p[1]),p[2],p[3],Double.parseDouble(p[4]),p[5],LocalDateTime.parse(p[6])));}catch(Exception ignored){}}return tickets;}
+    public static void save(){List<String>a=new ArrayList<>();for(Ticket t:tickets)a.add(t.getId()+";"+t.getEventId()+";"+t.getSeatId()+";"+t.getBuyerLogin()+";"+t.getPrice()+";"+t.getStatus()+";"+t.getPurchaseDate());TextFile.write(FILE,a);}
+    public static boolean isTaken(int eventId,String seatId){for(Ticket t:getAll())if(t.getEventId()==eventId&&t.getSeatId().equals(seatId)&&t.getStatus().equals("Продан"))return true;return false;}
+    public static List<Ticket> forEvent(int eventId){List<Ticket>a=new ArrayList<>();for(Ticket t:getAll())if(t.getEventId()==eventId)a.add(t);return a;}
+    public static void buy(int eventId,String seatId,String login,double price){if(isTaken(eventId,seatId))throw new IllegalStateException("Это место уже занято.");getAll();tickets.add(new Ticket(TextFile.nextId(FILE),eventId,seatId,login,price,"Продан",LocalDateTime.now()));save();}
+    public static boolean refund(int id,String login,boolean cashier){getAll();for(Ticket t:tickets)if(t.getId()==id&&t.getStatus().equals("Продан")&&(cashier||t.getBuyerLogin().equals(login))){TheatreEvent e=EventManager.find(t.getEventId());if(e==null||!e.getDateTime().isAfter(LocalDateTime.now()))throw new IllegalStateException("Возврат после начала мероприятия невозможен.");t.setStatus("Возвращён");save();return true;}return false;}
+    public static boolean hasTicketsForEvent(int id){for(Ticket t:getAll())if(t.getEventId()==id)return true;return false;}
+    public static boolean hasTicketsForActorEvent(int eventId){return hasTicketsForEvent(eventId);}
+    public static boolean hasValidPastTicket(String login,int eventId){TheatreEvent e=EventManager.find(eventId);if(e==null||e.getDateTime().isAfter(LocalDateTime.now()))return false;for(Ticket t:getAll())if(t.getEventId()==eventId&&t.getBuyerLogin().equals(login)&&t.getStatus().equals("Продан"))return true;return false;}
 }

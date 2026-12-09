@@ -1,13 +1,7 @@
 package com.example.theatre;
-
 public class Actor {
-    private final long id;
-    private String fullName, experience, mainRoles;
-    public Actor(long id,String fullName,String experience,String mainRoles){
-        this.id=id;this.fullName=fullName;this.experience=experience;this.mainRoles=mainRoles;
-    }
-    public long getId(){return id;} public String getFullName(){return fullName;}
-    public String getExperience(){return experience;} public String getMainRoles(){return mainRoles;}
-    public void update(String name,String experience,String roles){this.fullName=name;this.experience=experience;this.mainRoles=roles;}
-    @Override public String toString(){return fullName;}
+    private int id; private String fullName; private int experience; private String mainRoles;
+    public Actor(int id,String fullName,int experience,String mainRoles){this.id=id;this.fullName=fullName;this.experience=experience;this.mainRoles=mainRoles;}
+    public int getId(){return id;} public String getFullName(){return fullName;} public int getExperience(){return experience;} public String getMainRoles(){return mainRoles;}
+    public void update(String n,int e,String r){fullName=n;experience=e;mainRoles=r;}
 }

@@ -1,37 +1,14 @@
 package com.example.theatre;
-
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
+import java.time.*;import java.util.*;
 public class EventManager {
-    private static final String FILE_NAME="events.txt";
-    private static final ObservableList<TheatreEvent> events=FXCollections.observableArrayList();
-    public static ObservableList<TheatreEvent> getAllEvents(){return events;}
-
-    public static void loadEvents(){
-        events.clear();
-        List<String> lines=TextFile.read(FILE_NAME);
-        if(lines.isEmpty()){
-            events.add(new TheatreEvent(1,"Ревизор","Спектакль",LocalDateTime.of(2026,12,12,19,0),"Большой зал","И. Петров","2024-10-12","Комедия по пьесе Н. В. Гоголя",120,1200));
-            events.add(new TheatreEvent(2,"Чайка","Спектакль",LocalDateTime.of(2026,12,17,18,30),"Малый зал","А. Смирнова","2023-05-20","Драма по пьесе А. П. Чехова",70,900));
-            events.add(new TheatreEvent(3,"Вечер симфонической музыки","Концерт",LocalDateTime.of(2026,12,20,19,0),"Большой зал","","","Произведения русских и зарубежных композиторов",120,1500));
-            saveEvents(); return;
-        }
-        for(String line:lines)try{
-            String[] p=line.split(";",-1);
-            events.add(new TheatreEvent(Long.parseLong(p[0]),p[1],p[2],LocalDateTime.parse(p[3]),p[4],p[5],p[6],p[7],Integer.parseInt(p[8]),Double.parseDouble(p[9])));
-        }catch(Exception e){System.out.println("Ошибка чтения мероприятия: "+line);}
-    }
-    public static void saveEvents(){
-        List<String> lines=new ArrayList<>();
-        for(TheatreEvent e:events)lines.add(e.getId()+";"+e.getTitle()+";"+e.getType()+";"+e.getDateTime()+";"+e.getHall()+";"+e.getDirector()+";"+e.getPremiereDate()+";"+e.getDescription()+";"+e.getCapacity()+";"+e.getBasePrice());
-        TextFile.write(FILE_NAME,lines);
-    }
-    public static long nextId(){return events.stream().mapToLong(TheatreEvent::getId).max().orElse(0)+1;}
-    public static void addEvent(TheatreEvent e){events.add(e);saveEvents();}
-    public static void deleteEvent(TheatreEvent e){events.remove(e);saveEvents();}
-    public static TheatreEvent findById(long id){return events.stream().filter(e->e.getId()==id).findFirst().orElse(null);}
+    private static final String FILE="events.txt"; private static final List<TheatreEvent> events=new ArrayList<>();
+    public static List<TheatreEvent> getAll(){load();return events;}
+    public static void load(){events.clear();for(String l:TextFile.read(FILE)){String[] p=l.split(";",-1);try{if(p.length>=8)events.add(new TheatreEvent(Integer.parseInt(p[0]),p[1],p[2],p[3],p[4].isBlank()?null:LocalDate.parse(p[4]),p[5],LocalDateTime.parse(p[6]),p[7]));}catch(Exception e){System.out.println("Пропущена запись events.txt: "+l);}}}
+    private static String line(TheatreEvent e){return e.getId()+";"+TextFile.clean(e.getTitle())+";"+e.getType()+";"+TextFile.clean(e.getDirector())+";"+(e.getPremiereDate()==null?"":e.getPremiereDate())+";"+TextFile.clean(e.getDescription())+";"+e.getDateTime()+";"+e.getHallId();}
+    public static void save(){List<String> a=new ArrayList<>();for(TheatreEvent e:events)a.add(line(e));TextFile.write(FILE,a);}
+    public static void add(TheatreEvent e){load();events.add(e);save();}
+    public static void update(TheatreEvent e){load();for(int i=0;i<events.size();i++)if(events.get(i).getId()==e.getId()){events.set(i,e);break;}save();}
+    public static void delete(int id){load();events.removeIf(e->e.getId()==id);save();}
+    public static TheatreEvent find(int id){for(TheatreEvent e:getAll())if(e.getId()==id)return e;return null;}
+    public static int nextId(){return TextFile.nextId(FILE);}
 }

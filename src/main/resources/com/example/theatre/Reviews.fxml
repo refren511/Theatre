@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?><?import javafx.scene.layout.*?>
+<AnchorPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.theatre.ReviewsController">
+ <children><VBox spacing="8" AnchorPane.topAnchor="10" AnchorPane.bottomAnchor="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10">
+  <Label text="Отзывы зрителей" style="-fx-font-size:16px;-fx-font-weight:bold"/>
+  <ComboBox fx:id="eventCombo" promptText="Выберите спектакль" maxWidth="Infinity"/>
+  <TableView fx:id="reviewsTable" VBox.vgrow="ALWAYS"><columns><TableColumn fx:id="ratingCol" text="Оценка" prefWidth="80"/><TableColumn fx:id="loginCol" text="Зритель" prefWidth="130"/><TableColumn fx:id="textCol" text="Отзыв" prefWidth="420"/><TableColumn fx:id="dateCol" text="Дата" prefWidth="110"/></columns></TableView>
+  <HBox spacing="8"><ComboBox fx:id="ratingCombo" promptText="Оценка"/><TextArea fx:id="reviewText" promptText="Текст отзыва" prefRowCount="2" HBox.hgrow="ALWAYS"/><Button fx:id="addButton" text="Оставить отзыв" onAction="#handleAdd"/></HBox>
+ </VBox></children>
+</AnchorPane>

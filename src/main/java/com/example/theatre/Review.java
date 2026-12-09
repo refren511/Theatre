@@ -1,12 +1,7 @@
 package com.example.theatre;
-
+import java.time.LocalDate;
 public class Review {
-    private final long eventId;
-    private final String username,text;
-    private final int rating;
-    public Review(long eventId,String username,int rating,String text){
-        this.eventId=eventId;this.username=username;this.rating=rating;this.text=text;
-    }
-    public long getEventId(){return eventId;} public String getUsername(){return username;}
-    public int getRating(){return rating;} public String getText(){return text;}
+    private int id,eventId,rating; private String login,text; private LocalDate date;
+    public Review(int id,int eventId,String login,int rating,String text,LocalDate date){this.id=id;this.eventId=eventId;this.login=login;this.rating=rating;this.text=text;this.date=date;}
+    public int getId(){return id;} public int getEventId(){return eventId;} public String getLogin(){return login;} public int getRating(){return rating;} public String getText(){return text;} public LocalDate getDate(){return date;}
 }

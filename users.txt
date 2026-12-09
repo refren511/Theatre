@@ -1,3 +1,3 @@
-admin;admin;ADMIN;false
-cashier;cashier;CASHIER;false
-viewer;viewer;VIEWER;false
+admin;admin;admin;false
+cashier;cashier;cashier;false
+viewer;viewer;viewer;false
